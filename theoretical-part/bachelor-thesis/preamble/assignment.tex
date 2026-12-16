@@ -1,0 +1,29 @@
+% =====================================================================
+%  OFFICIAL AIS ASSIGNMENT
+%  Place the official assignment exported from AIS as:  assets/assignment.pdf
+%  If the file is present it is embedded here automatically.
+%  If it is absent, a visible placeholder page is shown so the thesis
+%  still compiles.
+% =====================================================================
+\cleardoublepage
+\thispagestyle{empty}
+
+\IfFileExists{assets/assignment.pdf}{%
+  \includepdf[pages=-,fitpaper=true]{assets/assignment.pdf}%
+}{%
+  \vspace*{\fill}
+  \begin{center}
+    \textbf{\Large Thesis Assignment}\\[1cm]
+    \fbox{\parbox{0.8\textwidth}{\centering\vspace{2cm}
+      The official thesis assignment exported from the AIS system belongs
+      here.\\[4mm]
+      Place the file \texttt{assets/assignment.pdf}; once added it is
+      inserted automatically in place of this page.
+    \vspace{2cm}}}
+  \end{center}
+  \vspace*{\fill}
+  \newpage
+  \thispagestyle{empty}
+  \mbox{}
+  \newpage
+}
