@@ -8,30 +8,100 @@
 %  Recommended length: approximately 3,500 words; at most seven figures.
 % =====================================================================
 
+\ih{TODO: planned figures, at most seven}
+\begin{enumerate}
+  \item Scheme of the loop.
+  \item Judging tracks.
+  \item Architectures of the two models.
+  \item Score over the cycles, first line.
+  \item Score over the cycles, second line.
+  \item Error table of the world model: starting and best.
+  \item Trajectory on one track: starting and best model.
+\end{enumerate}
+
 \section{Abstract}
 % Author guidance: A concise technical abstract of the scientific part.
-Abstract text goes here.
+Improving a self-driving model takes many slow experiments whose outcomes are
+noisy. We study whether language-model agents can carry out these experiments
+autonomously. We built an autoresearch loop in which an agent edits a model and
+its training, the system trains the model and drives it in the AutoDRIVE
+simulator, and a fixed judge keeps the change only if the mean speed over eight
+tracks, with a penalty for crashes, improves by at least 3\,\% and the gain is
+confirmed in additional drives. The car perceives its surroundings with a 2D
+LiDAR only, and the judging tracks are not used for training. The loop was
+applied, with a fixed compute budget, to two methods: a Joint-Embedding
+Predictive Architecture (JEPA) world model used by a planner, and a compact
+end-to-end network that imitates recorded commands. In the interim results, the
+score of the world model rose from 4.15 to 4.58~m/s (+10\,\%) without a crash in
+64 drives, and that of the end-to-end network from 2.74 to 3.92~m/s (+43\,\%).
+The agents thus found verified improvements for both kinds of model. The results
+come from a single run of each line in simulation, and the agents could see the
+results on the judging tracks, so they do not show how the improvements carry
+over to unseen conditions.
 
 \section{Lay Abstract}
 % Author guidance: A plain-language summary for a non-expert reader.
-Lay abstract text goes here.
+\ih{TODO: plan, about 200 words}
+\begin{itemize}
+  \item Problem: a person tries one idea after another, which takes a lot of time.
+  \item What was done: an AI assistant proposes changes and a driving test decides.
+  \item Outcome: both models drive better in the simulator.
+  \item No jargon, formulas or citations.
+\end{itemize}
 
 \section{Introduction}
 % Author guidance: Context, motivation, and goal of the scientific part.
-Introduction text goes here.
+\ih{TODO: plan, about 600 words}
+\begin{itemize}
+  \item Context: driving models and language-model agents that can change code.
+  \item Motivation: the research cycle is slow and its evaluation is noisy.
+  \item Gap: existing autoresearch work does not test closed-loop driving of a car.
+  \item Goal: build the loop and find out whether an agent finds confirmed improvements.
+  \item Research questions: does the agent find improvements; does the same loop work for two methods; what does the agent change.
+\end{itemize}
 
 \section{Methods}
 % Author guidance: The methods, data, and experimental procedure used.
-Methods text goes here.
+\ih{TODO: plan, about 1200 words}
+\begin{itemize}
+  \item AutoDRIVE simulator, LiDAR only.
+  \item The loop: common core, lines and the steps of one cycle.
+  \item The agents and their sandbox: Claude Sonnet 5.5 and GLM 5.3.
+  \item First line: JEPA world model (1.58 million parameters), fixed planner, safety margin table.
+  \item Second line: copy of TinyLidarNet-L (220,686 parameters), no planner.
+  \item Data: how it was recorded, number of frames, training tracks (still to be counted).
+  \item Evaluation: 8 tracks, 4 repetitions of 60~s, crash penalty of 2~m/s, threshold of 3\,\% and confirmation.
+  \item Time budgets and starting points: a trained model in the first line, random weights in the second.
+  \item Changes of the instructions of the first agent from cycles 22 and 30.
+\end{itemize}
 
 \section{Results}
 % Author guidance: The obtained results; add them only once available.
-Results text goes here.
+\ih{TODO: plan, about 700 words, after both lines finish}
+\begin{itemize}
+  \item Table: starting score, best score, gain, crashes and number of cycles for both lines.
+  \item Score over the cycles, one figure for each line.
+  \item Changes that brought an improvement and changes that did not.
+  \item Failed attempts, for example the collapse of the encoder in cycle s27.
+\end{itemize}
 
 \section{Discussion}
 % Author guidance: Interpretation of the results, limitations, and comparison.
-Discussion text goes here.
+\ih{TODO: plan, about 500 words}
+\begin{itemize}
+  \item Answers to the three research questions.
+  \item Why the gains of the two lines cannot be compared.
+  \item Limitations: one run of each line, judging tracks visible to the agent, simulator only, noisy evaluation.
+  \item Comparison with autoresearch and Game Autoresearch Bench.
+  \item Future work: hidden tracks, repeated runs, a real car.
+\end{itemize}
 
 \section{Supplementary Material and Data}
 % Author guidance: Links to supplementary material, data, and source code.
-Supplementary material and data references go here.
+\ih{TODO: plan, about 100 words}
+\begin{itemize}
+  \item Source code repository (publication not yet decided).
+  \item Driving datasets (availability not yet decided).
+  \item Log of decisions and experiments.
+  \item Videos of drives, if available.
+\end{itemize}
