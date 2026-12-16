@@ -4,4 +4,28 @@
 % likelihood and impact, and propose concrete mitigation measures.
 % Recommended length: at most 1 page.
 
-Risk assessment goes here.
+Table~\ref{tab:risks} lists the main technical and project risks. Likelihood and
+impact are rated as low (L), medium (M) or high (H).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Main risks and their mitigation}
+\label{tab:risks}
+\begin{tabular}{p{0.32\textwidth}ccp{0.48\textwidth}}
+\hline
+\textbf{Risk} & \textbf{L} & \textbf{I} & \textbf{Mitigation} \\
+\hline
+Noisy driving results lead to a wrong decision & H & H & a threshold of 3\,\% and a confirmation with additional drives \\
+The agent adapts to the judging tracks & M & H & these tracks are not used for training; their results remain visible to the agent, which is a limitation \\
+The agent changes the way it is measured & L & H & the agent works in a sandbox; the driver and the judge are outside its files \\
+The learned representation collapses & M & H & SIGReg regularisation and a collapse check after training \\
+A lost connection or a failed step interrupts a run & H & M & resumable steps, repeated attempts, long jobs started independently of the connection \\
+The language model is unavailable (usage limit, expired key) & M & M & the first line pauses and continues the same session; the second checks the model before it starts \\
+The budget is spent on unpromising versions & M & M & a time ledger; checks of the proposal and of the planning time before training \\
+Two jobs use the same graphics card & M & M & one lock for each card \\
+Too few repeated runs to generalise the results & H & M & each line runs once; the results are reported with this limitation \\
+The results do not transfer to a real car & H & M & the claims are restricted to the simulator \\
+\hline
+\end{tabular}
+\end{table}

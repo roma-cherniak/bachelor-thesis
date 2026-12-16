@@ -5,4 +5,29 @@
 % structure. Do not include results or technical details here.
 % Recommended length: at most 1 page.
 
-Introduction text goes here.
+A self-driving car depends on models that turn sensor measurements into driving
+decisions. Making such a model better is a long sequence of experiments: a
+researcher forms a hypothesis, changes the data, the network or the training,
+trains the model, tests it and decides whether to keep the change. Each step
+takes time, and the result of a driving test is noisy, so a single successful run
+proves little.
+
+Language-model agents can read code, edit it and reason about the results of
+experiments. This makes it possible to hand a part of the research cycle to an
+agent, an approach known as
+autoresearch~\cite{karpathy2026autoresearch}. For driving models the question is
+harder than for models judged by a single offline metric, because the model has
+to control a vehicle in a closed loop, and a model that predicts better does not
+necessarily drive better.
+
+This thesis presents an autoresearch loop for self-driving models. An agent
+proposes changes to a model within a fixed compute budget, the system trains the
+model and tests it by driving, and only changes that measurably improve the
+driving are kept. The loop is applied to two different kinds of model that drive
+a simulated car using a LiDAR sensor.
+
+The thesis is organised as follows. Chapter~2 defines the problem, its boundaries
+and the criteria of success. Chapter~3 reviews related solutions and Chapter~4
+describes the proposed solution. Chapters~5 to~9 discuss risks, reproducibility,
+sustainability, employability and teamwork. Chapter~10 evaluates the solution,
+Chapter~11 concludes the thesis and Chapter~12 contains the scientific part.

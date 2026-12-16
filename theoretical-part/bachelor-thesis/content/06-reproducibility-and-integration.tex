@@ -5,4 +5,94 @@
 % the solution integrates into the target environment and how it is verified.
 % Recommended length: approximately 3 pages.
 
-Reproducibility and integration text goes here~\cite{iso690}.
+This chapter describes the environment needed to repeat the experiments, the
+procedure for running them and the way the results are verified.
+
+\section{Hardware and software}
+The system uses two computers. A laptop with Windows~11 controls the loop and
+calls the language models. A Linux server with NVIDIA RTX~5090 and RTX PRO~6000
+graphics cards trains the models and runs the simulator. The server is shared and
+is accessed over SSH.
+
+The software on the laptop is written in Python~3.13. The exact versions of the
+libraries are fixed in \texttt{requirements.txt}; the most important are listed in
+Table~\ref{tab:software}. The server uses its own Python environment with a build
+of PyTorch suited to its graphics cards.
+
+\begin{table}[h]
+\centering
+\caption{Main software used}
+\label{tab:software}
+\begin{tabular}{ll}
+\hline
+\textbf{Component} & \textbf{Version} \\
+\hline
+PyTorch & 2.14.1 (CUDA 12.6) \\
+NumPy & 2.5.3 \\
+python-socketio / python-engineio & 4.2.0 / 3.13.0 \\
+pytest & 9.1.1 \\
+Unity (building the simulator) & 2022.3.52f1 \\
+\hline
+\end{tabular}
+\end{table}
+
+The older versions of the socket libraries are required, because newer versions
+do not connect to the simulator.
+
+\section{Simulator}
+The simulator is built from the public AutoDRIVE source code (branch
+\texttt{AutoDRIVE-\allowbreak Simulator}, commit \texttt{75b7df5}). A Unity editor script
+creates the walls of a track from a description of its centreline and width, so
+that new tracks can be added. The builds used for the experiments have no camera
+and run without a window.
+
+\section{Setting up the environment}
+The environment on the laptop is created once from the project folder:
+\begin{verbatim}
+py -3.13 -m venv venv
+venv\Scripts\python -m pip install -r requirements.txt -e .
+venv\Scripts\python -m bc.settings
+\end{verbatim}
+The last command checks the settings of the machine. All paths are defined in
+\texttt{settings.toml}. The keys of the language model services are stored in a
+local file that is not part of the repository and is never copied to the server.
+The recorded datasets, the trained models and the simulator builds are stored
+outside the source code and must be provided separately.
+
+\section{Running the loop}
+The folder of the second line on the server is prepared once, after which the
+line can be tested without the server and then started:
+\begin{verbatim}
+bash bc/loop/arch/cnn_bc/setup_server.sh
+bash bc/loop/arch/cnn_bc/start_line_k.sh --dry
+bash bc/loop/arch/cnn_bc/start_line_k.sh
+\end{verbatim}
+The first line is started with the graphics card given explicitly:
+\begin{verbatim}
+LOOP_GPU=1 LOOP_CARD=5090 bash artifacts/nights/loop/start_line_s.sh
+\end{verbatim}
+The start script refuses to run if the baseline has not been judged, if another
+line of the same kind is running or if the agent's model does not answer. A line
+is stopped cleanly by creating a stop file, which is checked before each cycle.
+
+\section{Integration}
+Every trained model is packed into a single file that holds the weights and the
+configuration. A driver receives the sensor readings and returns a speed and a
+steering command, and the simulator connection is the same for both methods.
+A new method is added by describing its editable files, steps and driver; the
+core of the loop does not change.
+
+\section{Verification}
+The source code is covered by automated tests, started with
+\texttt{venv\textbackslash Scripts\textbackslash python -m pytest}. Separate tests
+check the structure of the project, for example the allowed direction of imports
+between its parts. The files of the judge of the first line are protected by
+checksums. Every cycle stores its proposal, its results and its verdict, so that
+each decision can be traced.
+
+\section{Limits of reproducibility}
+The simulator is not deterministic: repeated drives of the same model give
+different results. Training on a different type of graphics card does not give
+identical weights. The language models are external services that may change over
+time, and an agent does not produce the same proposals twice. A repeated run is
+therefore expected to reproduce the procedure, not the exact numbers.

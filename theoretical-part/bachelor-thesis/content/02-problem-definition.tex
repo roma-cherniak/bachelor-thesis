@@ -5,4 +5,59 @@
 % solution.
 % Recommended length: approximately 1–1.5 pages.
 
-Problem definition text goes here~\cite{sommerville2016se}.
+\section{Problem statement}
+The goal of this work is to design and implement a system in which a
+language-model agent improves a self-driving model on its own. The agent decides
+what to try, while the system carries out the experiment and measures the result.
+The driving task of the model is to take a car around a racing track as fast as
+possible without crashing, including on tracks that were not used for training.
+
+The problem has two parts. The first is to give the agent enough freedom to find
+real improvements: it should be able to change the training data, the training
+procedure and the network itself. The second is to prevent a false improvement
+from being accepted. Repeated drives of the same model give different results,
+and an agent that could change the way it is measured could improve the number
+without improving the driving.
+
+\section{Boundaries of the work}
+The work is limited as follows.
+\begin{itemize}
+  \item The car is driven only in the AutoDRIVE
+        simulator~\cite{samak2023autodrive}. Transfer to a physical vehicle is not
+        part of the work.
+  \item The only sensor of the surroundings is a 2D LiDAR. Cameras are not used.
+  \item The task is driving on a closed track. Traffic, pedestrians and road rules
+        are not considered.
+  \item The language models are used as they are provided; they are not trained or
+        modified.\end{itemize}
+
+\section{Assumptions}
+It is assumed that driving in the simulator is a sufficient test for deciding
+which of two versions of a model is better, and that a set of eight tracks driven
+repeatedly reduces the effect of chance to an acceptable level.
+
+\section{Constraints}
+\begin{itemize}
+  \item Each run of the loop has a fixed budget of time on the GPU server:
+        \ih{TODO: add the time budget of each method.}
+  \item Training and evaluation run on a shared GPU server.
+  \item A model must be fast enough to be used while driving.
+  \item The agent has no access to a command line and can change only the files it
+        is given.
+\end{itemize}
+
+\section{Criteria of a successful solution}
+The solution is considered successful if it meets the following criteria.
+\begin{enumerate}
+  \item The loop runs cycle after cycle without a human editing the model or
+        judging the results.
+  \item The budget is respected and every experiment is recorded, including the
+        unsuccessful ones.
+  \item A version is accepted only if it scores at least 3\,\% higher than the best
+        previous one and confirms this in additional drives.
+  \item The agent cannot modify the driver, the judge or the tracks used for
+        judging.
+  \item The same loop works with two methods of different design.
+  \item The agent finds at least one version that drives better than the starting
+        model according to the rule above.
+\end{enumerate}

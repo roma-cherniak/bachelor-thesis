@@ -5,4 +5,44 @@
 % effects and improve long-term sustainability.
 % Recommended length: approximately 1–2 pages.
 
-Sustainability and environmental impact text goes here.
+The main environmental cost of the solution is the electricity used to train and
+evaluate the models and to run the language model that acts as the agent.
+
+\section{Energy consumption}
+Energy consumption was not measured in this work. An upper estimate for the
+graphics cards can be derived from the time budget and the rated maximum power of
+the cards. The first line has a budget of 24~hours on an RTX~5090, rated at
+575~W~\cite{nvidia5090}, and the second line a budget of 5~hours on an
+RTX PRO~6000, rated at up to 600~W~\cite{nvidiapro6000}. This gives at most
+about 13.8~kWh and 3~kWh, or about 17~kWh for one complete run of both lines. The
+real consumption of the cards is expected to be lower, because part of the budget
+is spent on driving and waiting, when the card is not fully loaded.
+
+The estimate does not include the processor and the other parts of the server,
+cooling, the laptop, the training of the starting models, earlier development
+experiments, or the data centres that run the language models. The consumption of
+the latter is not known to the user of these services. The estimate is therefore
+only a part of the total.
+
+\section{Measures that limit resource use}
+\begin{itemize}
+  \item Each line has a fixed budget, so the search cannot continue without limit.
+  \item A proposal is checked before any training, and in the first line a network
+        that would be too slow for driving is refused before it is trained.
+  \item In the first line the agent sees the error table of a model and can reject
+        it without spending time on test drives.
+  \item The models are small: the starting JEPA network has about 1.58~million
+        parameters and the end-to-end network 220,686.
+  \item The simulator builds have no camera and run without a window, and the
+        simulator runs on the processor.
+  \item Existing hardware and a publicly available simulator are used, and the
+        simulation replaces test drives with a physical car.
+\end{itemize}
+
+\section{Long-term sustainability and possible improvements}
+The core of the loop is separated from the methods, so it can be reused when the
+models change. The dependence on external language model services is a weak
+point: these services can change or be withdrawn. Possible improvements are to
+record the real power draw of the graphics cards during each step, to report the
+number of tokens used by each agent, and to stop a line early when it no longer
+brings progress.
