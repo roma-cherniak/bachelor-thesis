@@ -1,0 +1,102 @@
+% =====================================================================
+%  FIIT STU — Bachelor thesis template
+%  Template foundation: https://bitbucket.org/m_by/fiit-stu-thesis-template-for-latex
+%
+%  HOW TO USE:
+%    * Edit metadata.tex for local/Overleaf compilation.
+%      (CI builds may overwrite metadata.tex from submission.env.)
+%    * Add the official AIS assignment as       assets/assignment.pdf
+%    * Write each chapter in its own file under  content/
+% =====================================================================
+
+% Document-wide typographic settings (not author data)
+\newcommand{\myFontSize}[0] {12pt}
+\newcommand{\mySpacing}[0] {1.5}
+\newcommand{\myBibliography}[0] {bib/refs.bib}
+
+\documentclass[\myFontSize,a4paper,twoside,openright,slovak]{book}
+
+% Centralized metadata (tracked in template; CI may regenerate from submission.env)
+\input{metadata}
+
+% Packages and formatting
+\input{preamble/preamble}
+
+\begin{document}
+
+% ---------------------------------------------------------------------
+%  FRONT MATTER (roman page numbering)
+% ---------------------------------------------------------------------
+\frontmatter
+
+% 1. Title page  (+ 2. blank reverse page for the two-sided layout)
+\include{preamble/title}
+
+% 3. Official AIS assignment  (+ 4. reverse page) — see assets/assignment.pdf
+\include{preamble/assignment}
+
+% 5. Declaration of independent work
+\include{preamble/declaration}
+
+% 6. Acknowledgements
+\include{preamble/acknowledgements}
+
+% 7. Annotation in Slovak
+\include{preamble/annotation-sk}
+
+% 8. Annotation in English
+\include{preamble/annotation-en}
+
+% 9. Technical abstract
+\include{preamble/abstract}
+
+% 10. Lay summary
+\include{preamble/lay-summary}
+
+% 11. Table of contents
+\tableofcontents{}
+
+% 12. List of figures
+\clearpage
+\phantomsection\addcontentsline{toc}{chapter}{\listfigurename}
+\listoffigures
+
+% 13. List of tables
+\clearpage
+\phantomsection\addcontentsline{toc}{chapter}{\listtablename}
+\listoftables
+
+% 14. List of abbreviations / terms
+\include{preamble/abbreviations}
+
+% ---------------------------------------------------------------------
+%  MAIN MATTER (arabic page numbering)
+% ---------------------------------------------------------------------
+\mainmatter
+
+\input{content/01-introduction}
+\input{content/02-problem-definition}
+\input{content/03-related-solutions}
+\input{content/04-solution-overview}
+\input{content/05-risk-assessment}
+\input{content/06-reproducibility-and-integration}
+\input{content/07-sustainability-and-environmental-impact}
+\input{content/08-employability}
+\input{content/09-teamwork-diversity-and-inclusion}
+\input{content/10-evaluation}
+\input{content/11-conclusion}
+\input{content/12-scientific-part}
+
+% Bibliography (STN ISO 690 via biblatex-iso690, Biber backend)
+\printbibliography[heading=references]
+
+% ---------------------------------------------------------------------
+%  APPENDICES (A, B, C, D)
+% ---------------------------------------------------------------------
+\appendix
+\include{appendices/appendix-a-reproduction}
+\include{appendices/appendix-b-work-plan}
+\include{appendices/appendix-c-submitted-files}
+\include{appendices/appendix-d-technical-outputs}
+
+\end{document}

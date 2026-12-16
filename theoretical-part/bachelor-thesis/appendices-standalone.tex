@@ -1,0 +1,47 @@
+% =====================================================================
+%  SEPARATE TEXTUAL APPENDICES (submitted as its own PDF)
+%  Output: BP_prilohy_<identifier>.pdf
+%
+%  By default this is a valid PLACEHOLDER that clearly states no separately
+%  submitted textual appendices are included. If you DO have textual
+%  appendices for separate submission, replace the placeholder body below.
+%
+%  metadata.tex is tracked in the template for local/Overleaf builds.
+%  CI builds may overwrite it from config/submission.env.
+%  Built with pdflatex and no bibliography backend.
+% =====================================================================
+\documentclass[a4paper,12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\input{metadata.tex}
+
+\hypersetup{
+  pdftitle={\myTitleEn\ --- Appendices},
+  pdfauthor={\myAuthor},
+  pdfsubject={Bachelor Thesis textual appendices}
+}
+
+\begin{document}
+\thispagestyle{empty}
+
+\begin{center}
+  {\large \myUniversity}\\
+  {\large \myFaculty}\\[1.5cm]
+  {\Large\bfseries \myTitleEn}\\[4mm]
+  {\large Textual Appendices}\\[1.5cm]
+  {\large \myAuthor}\\
+  {\large \myLocation, \myMonth~\myYear}\\[2cm]
+\end{center}
+
+\section*{Textual Appendices}
+
+% PLACEHOLDER — replace this paragraph if separate textual appendices exist.
+\noindent No separately submitted textual appendices are included with this
+bachelor thesis. All appendices are part of the main thesis document.
+
+\end{document}

@@ -1,0 +1,107 @@
+% =====================================================================
+%  PACKAGES AND FORMATTING
+%  No author data here — metadata lives in metadata.tex (tracked in template).
+%  CI builds may overwrite metadata.tex from config/submission.env.
+% =====================================================================
+
+% Encoding, language and fonts (Slovak UTF-8)
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[slovak]{babel}
+
+% Structural heading names in English (Slovak stays the document language
+% for correct hyphenation of the body text). Names are set inside the babel
+% caption hook so they are not overwritten by the language at begin document,
+% including the \autoref names used for cross-references.
+\addto\captionsslovak{%
+  \renewcommand{\contentsname}{Table of Contents}%
+  \renewcommand{\listfigurename}{List of Figures}%
+  \renewcommand{\listtablename}{List of Tables}%
+  \renewcommand{\bibname}{References}%
+  \renewcommand{\chaptername}{Chapter}%
+  \renewcommand{\appendixname}{Appendix}%
+  \renewcommand{\figurename}{Figure}%
+  \renewcommand{\tablename}{Table}%
+  % \autoref cross-reference names
+  \renewcommand{\figureautorefname}{Figure}%
+  \renewcommand{\tableautorefname}{Table}%
+  \renewcommand{\equationautorefname}{Eq.}%
+  \renewcommand{\sectionautorefname}{Section}%
+  \renewcommand{\subsectionautorefname}{Section}%
+  % \renewcommand{\algorithmautorefname}{Alg.}%
+  % \renewcommand{\algorithmcfname}{Alg.}%
+}
+
+% Page geometry (A4, two-sided book layout)
+\usepackage[a4paper]{geometry}
+
+% Paragraph style and lists
+\usepackage[parfill]{parskip}
+\usepackage{enumitem}
+
+% Figures, tables and spacing
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{setspace}
+\setstretch{\mySpacing}
+
+% Inline highlighting shortcut: \ih{...} highlights italic text in yellow
+\usepackage{xcolor}
+\usepackage{soul}
+\sethlcolor{yellow}
+\newcommand{\ih}[1]{\hl{\textit{#1}}}
+
+% Highly visible TODO notes in the text body.
+\usepackage[textsize=small]{todonotes}
+\let\oldtodo\todo
+\renewcommand{\todo}[2][]{\oldtodo[inline,color=yellow!80,#1]{\textbf{#2}}}
+
+% Helpers for wide (landscape) figures and tables
+\usepackage{lscape}
+\usepackage{afterpage}
+
+% Sectioning / table-of-contents depth
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+
+% Running headers and footers
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\lhead{\nouppercase{\leftmark}}
+\chead{}
+\rhead{}
+\lfoot{}
+\cfoot{\thepage}
+\rfoot{}
+
+% Insertion of the official AIS assignment PDF (see preamble/assignment.tex)
+\usepackage{pdfpages}
+
+% Recommended by biblatex for correct quotation handling
+\usepackage{csquotes}
+
+% Bibliography — STN ISO 690 via biblatex-iso690, Biber backend.
+% The backend matches the GitHub Action `bibliography_backend: biber` profile.
+\usepackage[backend=biber,style=iso-numeric,sorting=none]{biblatex}
+\defbibheading{references}[References]{%
+  \chapter*{#1}%
+  \addcontentsline{toc}{chapter}{#1}%
+  \markboth{#1}{#1}%
+}
+\addbibresource{\myBibliography}
+% Two-sided margin fix kept from the original template foundation
+\let\tmp\oddsidemargin
+\let\oddsidemargin\evensidemargin
+\let\evensidemargin\tmp
+\reversemarginpar
+
+% Hyperlinks and PDF document metadata (loaded late, after other packages)
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={\myTitleEn},
+  pdfauthor={\myAuthor},
+  pdfsubject={Bachelor Thesis, \myFacultyEn, \myUniversityEn},
+  pdfkeywords={bachelor thesis, FIIT STU, \myStudyProgram}
+}
