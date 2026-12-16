@@ -5,4 +5,138 @@
 % explain how the solution meets the criteria from the problem definition.
 % Recommended length: approximately 2–3 pages.
 
-Solution overview goes here~\cite{knuth1984texbook}.
+The proposed solution is an autoresearch loop: a language-model agent repeatedly
+proposes a change to a self-driving model, the system trains the changed model and
+evaluates it by driving, and the change is kept only if it makes the car drive
+measurably better. The same loop is applied to two different kinds of model. The
+car is simulated in AutoDRIVE~\cite{samak2023autodrive} and perceives its
+surroundings with a 2D LiDAR only.
+
+\section{Design requirements}
+The design follows four requirements. The agent works within a fixed budget of
+compute time. A version is judged by driving, not by its training loss. The tracks
+used for judging are not part of the training data. Everything that measures the
+result is fixed and cannot be modified by the agent.
+
+\section{Architecture of the loop}
+The loop is divided into a common core and a description of each method. The core
+runs the cycle, keeps the budget, locks the shared hardware and decides what is
+kept. A method declares the files the agent may edit, the ordered steps of one
+cycle, the driver that turns a trained model into driving commands and the
+instructions given to the agent. The core contains no knowledge of the model
+itself, so a new method can be added without changing it. Each independent run of
+the loop with one method is called a \emph{line}, with its own agent, graphics
+card and budget.
+
+One cycle of the loop proceeds as follows (Figure~\ref{fig:loop}).
+\begin{enumerate}
+  \item The agent reads the log of previous cycles, forms a hypothesis and edits
+        the files it is allowed to change.
+  \item The proposal is checked before any expensive step is started.
+  \item The dataset is prepared and the model is trained on the server.
+  \item The model is packed into a single file together with its code and
+        configuration.
+  \item A frozen driver drives the car with this model in the simulator.
+  \item The result is compared with the best version. A better version becomes
+        the new starting point, otherwise it is discarded and only the record of
+        the experiment remains.
+\end{enumerate}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[every node/.style={draw, rounded corners, align=center,
+  minimum width=3cm, minimum height=1cm, font=\small}]
+  \node (agent) at (0,0) {Agent edits\\the files};
+  \node (check) at (4.5,0) {Check of the\\proposal};
+  \node (train) at (9,0) {Data, training,\\packing};
+  \node (drive) at (9,-2.5) {Driving in the\\simulator};
+  \node (judge) at (4.5,-2.5) {Judge:\\keep or revert};
+  \node (log) at (0,-2.5) {Experiment\\log};
+  \draw[->] (agent) -- (check);
+  \draw[->] (check) -- (train);
+  \draw[->] (train) -- (drive);
+  \draw[->] (drive) -- (judge);
+  \draw[->] (judge) -- (log);
+  \draw[->] (log) -- (agent);
+\end{tikzpicture}
+\caption{One cycle of the autoresearch loop}
+\label{fig:loop}
+\end{figure}
+
+\section{The agent}
+The agent has no access to a command line. It can only list, read, search and edit
+files inside a sandbox that contains the files it may change and reference
+material. Training, driving and judging are carried out by the loop itself. A
+proposal that breaks a rule is refused with the reason, and the agent can correct
+it. The log of earlier experiments and the agent's written reflections serve as
+its memory. The first line uses Claude Sonnet 5.5 and the second GLM 5.3.
+
+\section{First method: a JEPA world model with a planner}
+The first line improves a world model in the style of
+LeWM~\cite{maes2026lewm}. An encoder, consisting of one-dimensional convolutions
+followed by fully connected layers, maps a LiDAR scan of 109 beams, the speed and
+the steering angle to a latent vector of 64 numbers. A transformer predictor with
+four layers receives the last four latent states (0.2~s) and the actions and
+predicts the following latent state and speed. The action enters each layer
+through adaptive layer normalisation~\cite{peebles2023dit}. The training loss
+combines the multi-step prediction error in the latent space, the error of the
+predicted speed and the SIGReg regulariser~\cite{balestriero2025lejepa}, which
+prevents the representation from collapsing. A separate network estimates from a
+latent state the distance to the walls in 13 sectors. The values above describe
+the starting network; the agent may change the network, the loss, the optimiser,
+the data mixture and collect new data.
+
+The driver is fixed. Every third frame it evaluates candidate action sequences in
+the imagination of the model and refines them with the cross-entropy
+method~\cite{rubinstein2004cem}. A plan is accepted only if the imagined path
+keeps a safe distance from the walls, the car can still brake to a stop after it,
+and the same path is free in the current LiDAR scan.
+
+The quality of the model affects the driver through a safety margin. After each
+training, the model imagines recorded drives using the real actions, and the
+margin is set to the 90th percentile of the error of the predicted wall distance,
+separately for each prediction step, sector and speed range. A more accurate model
+receives a smaller margin and may therefore drive faster. All models are measured
+on the same recordings, from training tracks reserved for this purpose. The agent
+sees the whole error table and decides whether a model is worth driving or should
+be trained further, because driving consumes the same budget as training. Before
+training, the planning time of the proposed network is measured, and a network
+that is too slow to drive is refused.
+
+\section{Second method: end-to-end behaviour cloning}
+The second line improves an end-to-end network without a planner. Its starting
+point is a copy of TinyLidarNet-L~\cite{zarrar2024tinylidarnet} with five
+convolutional and four fully connected layers (220,686 parameters). The 109-beam
+scan is interpolated to the 1081 beams expected by the original network. The
+network learns to imitate the throttle and steering commands recorded in the
+dataset, and the driver performs a single pass of the network for each scan. The
+agent may change the training recipe, the network and the training code. This line
+starts from random weights and shows whether the same loop can improve a much
+simpler method.
+
+\section{Evaluation and decision rule}
+Both lines are judged in the same way. The score of a drive is the distance
+travelled along the centreline of the track in the first 60~s divided by 60, and a
+crash reduces it by a further 2~m/s. The score of a version is the mean over eight
+tracks with four repetitions each. Since repeated drives of the same model differ,
+a candidate is accepted only if its score is at least 3\,\% higher than the best
+one and it confirms this in four additional repetitions on each track. The agent
+sees the results on these eight tracks, so they are not a hidden test set, even
+though they are not used for training.
+
+\section{Fulfilment of the requirements}
+\begin{table}[h]
+\centering
+\caption{Design requirements and the corresponding mechanisms}
+\label{tab:requirements}
+\begin{tabular}{p{0.35\textwidth}p{0.55\textwidth}}
+\hline
+\textbf{Requirement} & \textbf{Mechanism} \\
+\hline
+Fixed budget & a time ledger for every step on the server; a step that does not fit is refused \\
+Judged by driving & only a driven version can become the best \\
+Judging tracks not in the training data & data collection is restricted to training tracks \\
+Fixed measurement & the driver and the judge are outside the files of the agent \\
+\hline
+\end{tabular}
+\end{table}

@@ -7,13 +7,12 @@
 % Encoding, language and fonts (Slovak UTF-8)
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[slovak]{babel}
+\usepackage[slovak,english]{babel}
 
-% Structural heading names in English (Slovak stays the document language
-% for correct hyphenation of the body text). Names are set inside the babel
-% caption hook so they are not overwritten by the language at begin document,
-% including the \autoref names used for cross-references.
-\addto\captionsslovak{%
+% English is the main document language (the last babel option).
+% Heading and \autoref names are set inside the caption hook so they are not
+% overwritten by the language at begin document.
+\addto\captionsenglish{%
   \renewcommand{\contentsname}{Table of Contents}%
   \renewcommand{\listfigurename}{List of Figures}%
   \renewcommand{\listtablename}{List of Tables}%
@@ -41,6 +40,7 @@
 
 % Figures, tables and spacing
 \usepackage{graphicx}
+\usepackage{tikz}
 \usepackage{float}
 \usepackage{longtable}
 \usepackage{tabularx}
