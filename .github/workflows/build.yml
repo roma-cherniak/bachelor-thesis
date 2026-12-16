@@ -1,0 +1,38 @@
+name: Build thesis
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'theoretical-part/**'
+      - 'config/submission.env'
+
+permissions:
+  contents: read
+
+jobs:
+  bachelor-thesis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: abdosalehpkcs/fiit-thesis-builder/bachelor@v1
+        with:
+          project_type: bachelor-thesis
+          project_path: build/bachelor-thesis
+          template_path: theoretical-part/bachelor-thesis
+          bibliography_backend: biber
+          submission_config: config/submission.env
+          output_filename: BP_thesis
+
+  scientific-part:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: abdosalehpkcs/fiit-thesis-builder/bachelor@v1
+        with:
+          project_type: scientific-part
+          project_path: build/scientific-part
+          template_path: theoretical-part/scientific-part
+          bibliography_backend: none
+          output_filename: IITSRC_thesis
